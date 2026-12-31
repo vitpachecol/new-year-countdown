@@ -27,7 +27,7 @@
     <title>New Year Countdown — Dublin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Marcellus&display=swap" rel="stylesheet" />
     <style>
       :root {
         --ink: #eef6f3;
@@ -37,6 +37,7 @@
         --green: #7bf0a8;
         --gold: #ffd98a;
         --skyline-h: clamp(170px, 34vh, 380px);
+        --aurora-hue: 0deg;
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -67,6 +68,7 @@
         -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 62%, transparent 100%);
                 mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 62%, transparent 100%);
         will-change: transform, opacity;
+        transition: filter 45s ease;
       }
       .aurora::after {
         content: ""; position: absolute; inset: 0;
@@ -79,21 +81,21 @@
       .aurora.a1 {
         top: -16vh;
         background: linear-gradient(100deg, transparent 4%, rgba(64, 224, 160, 0.34) 30%, rgba(63, 224, 197, 0.42) 52%, rgba(96, 140, 255, 0.20) 76%, transparent 96%);
-        filter: blur(34px);
+        filter: blur(34px) hue-rotate(var(--aurora-hue));
         transform: rotate(-7deg);
         animation: sway1 19s ease-in-out infinite alternate;
       }
       .aurora.a2 {
         top: -6vh;
         background: linear-gradient(95deg, transparent 10%, rgba(63, 224, 197, 0.26) 38%, rgba(123, 240, 168, 0.30) 60%, rgba(170, 110, 255, 0.16) 84%, transparent 98%);
-        filter: blur(46px);
+        filter: blur(46px) hue-rotate(var(--aurora-hue));
         transform: rotate(-4deg);
         animation: sway2 26s ease-in-out infinite alternate;
       }
       .aurora.a3 {
         top: 6vh; height: 34vh;
         background: linear-gradient(105deg, transparent 16%, rgba(80, 200, 255, 0.16) 45%, rgba(64, 224, 160, 0.20) 68%, transparent 92%);
-        filter: blur(52px);
+        filter: blur(52px) hue-rotate(var(--aurora-hue));
         transform: rotate(-9deg);
         animation: sway1 32s ease-in-out infinite alternate-reverse;
       }
@@ -217,21 +219,6 @@
       }
       body.final-ten .units { opacity: 0.14; transform: scale(0.97); }
 
-      .minute-track {
-        margin-top: clamp(20px, 4.5vh, 48px);
-        width: min(620px, 72vw); height: 2px; border-radius: 2px;
-        background: rgba(180, 235, 220, 0.14);
-        overflow: hidden;
-        transition: opacity 0.6s ease;
-      }
-      .minute-fill {
-        height: 100%; width: 0%;
-        background: linear-gradient(90deg, var(--green), var(--teal));
-        box-shadow: 0 0 12px rgba(63, 224, 197, 0.7);
-        border-radius: 2px;
-      }
-      body.final-ten .minute-track { opacity: 0; }
-
       /* final-ten overlay */
       .big-count {
         position: absolute; inset: 0; z-index: 6;
@@ -341,11 +328,202 @@
       @media (prefers-reduced-motion: reduce) {
         .aurora, .win, .shimmer, .lamp-glow, .big-count.pop,
         .celebrate .happy, .celebrate .year, .celebrate .sub { animation: none; }
-        .units, .minute-track, .aurora-wrap { transition: none; }
+        .units, .aurora, .aurora-wrap { transition: none; }
+      }
+
+      /* ============================================================
+         Theme options — Aurora (original), Gold (minimal), Silver Ballroom
+         ============================================================ */
+      .frame, .rays, .mirrorball, .ornament { display: none; }
+      .deco-clip {
+        position: absolute; inset: 0; z-index: 0;
+        overflow: hidden; pointer-events: none;
+      }
+      .frame {
+        position: absolute; inset: 14px; z-index: 3; pointer-events: none;
+      }
+      .frame::before {
+        content: ""; position: absolute; inset: 5px;
+      }
+      .rays {
+        position: absolute; left: 50%; top: 45%; z-index: 0;
+        width: 135vmin; height: 135vmin;
+        transform: translate(-50%, -50%);
+        border-radius: 50%; pointer-events: none;
+        -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.55) 42%, transparent 68%);
+                mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.55) 42%, transparent 68%);
+        animation: rays-spin 140s linear infinite;
+      }
+      @keyframes rays-spin {
+        from { transform: translate(-50%, -50%) rotate(0deg); }
+        to   { transform: translate(-50%, -50%) rotate(360deg); }
+      }
+      .ornament {
+        align-items: center; justify-content: center; gap: 14px;
+        margin: 0.9em auto 0; width: min(340px, 60vw);
+      }
+      .ornament::before, .ornament::after {
+        content: ""; height: 1px; flex: 1;
+      }
+      .ornament i {
+        width: 8px; height: 8px; flex: none; transform: rotate(45deg);
+      }
+      .mirrorball {
+        position: absolute; top: 0; right: 7vw; z-index: 2;
+        width: clamp(54px, 8vmin, 92px); pointer-events: none;
+        transform-origin: 50% 0;
+        animation: ball-sway 7s ease-in-out infinite alternate;
+      }
+      .mirrorball::before {
+        content: ""; display: block; width: 1px; height: clamp(28px, 6vh, 64px);
+        margin: 0 auto; background: linear-gradient(180deg, transparent, rgba(220,230,245,0.65));
+      }
+      .mirrorball .ball {
+        width: 100%; aspect-ratio: 1; border-radius: 50%;
+        background:
+          radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0 6%, rgba(255,255,255,0) 26%),
+          repeating-linear-gradient(0deg, rgba(70,85,110,0.55) 0 1px, transparent 1px 11px),
+          repeating-linear-gradient(90deg, rgba(70,85,110,0.55) 0 1px, transparent 1px 11px),
+          radial-gradient(circle at 38% 34%, #f4f7fc 0%, #c3cedd 42%, #7e8ea6 74%, #4a576c 100%);
+        box-shadow: 0 0 46px 10px rgba(205,220,245,0.28), inset -12px -14px 28px rgba(20,30,48,0.45);
+      }
+      @keyframes ball-sway {
+        from { transform: rotate(-2.4deg); }
+        to   { transform: rotate(2.4deg); }
+      }
+
+      /* theme switcher */
+      .controls { flex-wrap: wrap; }
+      .theme-switch {
+        display: inline-flex; gap: 2px; padding: 3px;
+        border: 1px solid rgba(170, 235, 220, 0.22); border-radius: 999px;
+        background: rgba(6, 24, 40, 0.55);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      }
+      .theme-switch button {
+        border: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+        min-height: 38px; padding: 7px 15px;
+      }
+      .theme-switch button[aria-pressed="true"] {
+        background: rgba(63, 224, 197, 0.20); color: #eafff8;
+      }
+      @media (max-aspect-ratio: 3/4) {
+        .controls { justify-content: center; }
+        .theme-switch { order: -1; width: 100%; justify-content: center; }
+        .theme-switch button { padding: 7px 13px; }
+        .frame { inset: 9px; }
+        .mirrorball { right: 6vw; }
+      }
+
+      /* ---------- Gold: minimal — near-black, off-white, one muted accent ---------- */
+      body[data-theme="gold"] {
+        --ink: #f2efe9;
+        --ink-dim: rgba(242, 239, 233, 0.62);
+        --ink-faint: rgba(242, 239, 233, 0.38);
+        --gold: #c9a961;
+        background: linear-gradient(180deg, #0b0b0c 0%, #101011 55%, #0a0a0b 100%);
+      }
+      body[data-theme="gold"] .aurora-wrap { opacity: 0; }
+      body[data-theme="gold"] .moon,
+      body[data-theme="gold"] .year-bg { display: none; }
+      body[data-theme="gold"] .skyline { filter: grayscale(1) brightness(0.72); opacity: 0.85; }
+      body[data-theme="gold"] h1 { font-weight: 300; letter-spacing: 0.22em; }
+      body[data-theme="gold"] .sub b { color: var(--gold); font-weight: 400; }
+      body[data-theme="gold"] .num { color: var(--ink); text-shadow: none; }
+      body[data-theme="gold"] .unit.seconds .num { color: var(--gold); }
+      body[data-theme="gold"] .colon { color: rgba(242, 239, 233, 0.28); }
+      body[data-theme="gold"] .lbl { color: var(--ink-faint); }
+      body[data-theme="gold"] .big-count { color: var(--ink); text-shadow: none; }
+      body[data-theme="gold"] .celebrate .happy { text-shadow: none; }
+      body[data-theme="gold"] .celebrate .year {
+        background: none;
+        -webkit-background-clip: initial; background-clip: initial;
+        -webkit-text-fill-color: var(--gold); color: var(--gold);
+      }
+      body[data-theme="gold"] header .place svg path { stroke: var(--gold); }
+      body[data-theme="gold"] header .place svg circle { fill: var(--gold); }
+      body[data-theme="gold"] button,
+      body[data-theme="gold"] .theme-switch { border-color: rgba(242, 239, 233, 0.18); background: rgba(16, 16, 17, 0.6); }
+      body[data-theme="gold"] .theme-switch button { border: none; background: transparent; }
+      body[data-theme="gold"] .theme-switch button[aria-pressed="true"] { background: rgba(201, 169, 97, 0.18); color: #f2efe9; }
+      body[data-theme="gold"] button:hover { border-color: rgba(201, 169, 97, 0.55); }
+      body[data-theme="gold"] button:focus-visible { outline-color: var(--gold); background: rgba(28, 27, 24, 0.85); }
+      body[data-theme="gold"] .hint { color: rgba(242, 239, 233, 0.5); }
+
+      /* ---------- Silver Ballroom: mirrorball, champagne bubbles ---------- */
+      body[data-theme="silver"] {
+        --ink: #eef2f8;
+        --ink-dim: rgba(216, 226, 240, 0.72);
+        --ink-faint: rgba(216, 226, 240, 0.46);
+        background:
+          radial-gradient(90% 60% at 50% 36%, rgba(190, 205, 230, 0.15) 0%, rgba(190, 205, 230, 0) 58%),
+          radial-gradient(120% 70% at 50% -10%, #26334a 0%, rgba(38, 51, 74, 0) 55%),
+          linear-gradient(180deg, #0a0e16 0%, #121926 48%, #080b12 100%);
+      }
+      body[data-theme="silver"] .aurora-wrap { opacity: 0; }
+      body[data-theme="silver"] .moon { display: none; }
+      body[data-theme="silver"] .mirrorball { display: block; }
+      body[data-theme="silver"] .frame { display: block; border: 1px solid rgba(200, 212, 230, 0.38); }
+      body[data-theme="silver"] .frame::before { border: 1px solid rgba(200, 212, 230, 0.15); }
+      body[data-theme="silver"] .rays {
+        display: block;
+        background: repeating-conic-gradient(from -90deg,
+          rgba(200, 215, 240, 0.07) 0deg 2deg, transparent 2deg 7.5deg);
+      }
+      body[data-theme="silver"] .year-bg {
+        font-family: "Marcellus", serif;
+        -webkit-text-stroke: 1px rgba(200, 215, 240, 0.10);
+      }
+      body[data-theme="silver"] .skyline { filter: grayscale(0.85) brightness(1.22) contrast(1.04); }
+      body[data-theme="silver"] h1 {
+        font-family: "Marcellus", serif; font-weight: 400;
+        letter-spacing: 0.3em; color: #e6edf7;
+      }
+      body[data-theme="silver"] .ornament { display: flex; }
+      body[data-theme="silver"] .ornament::before { background: linear-gradient(90deg, transparent, rgba(200,212,230,0.8)); }
+      body[data-theme="silver"] .ornament::after { background: linear-gradient(90deg, rgba(200,212,230,0.8), transparent); }
+      body[data-theme="silver"] .ornament i { background: #dbe4f2; box-shadow: 0 0 10px rgba(210,225,250,0.85); }
+      body[data-theme="silver"] .sub b { color: #f2d98c; }
+      body[data-theme="silver"] .num {
+        font-family: "Marcellus", serif; font-weight: 400;
+        background: linear-gradient(180deg, #ffffff 0%, #e6edf7 32%, #aebdd2 60%, #76879f 86%, #cfdaea 100%);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;
+        text-shadow: none;
+        filter: drop-shadow(0 0 26px rgba(190, 205, 230, 0.30));
+      }
+      body[data-theme="silver"] .unit.seconds .num {
+        background: linear-gradient(180deg, #fff8e2 0%, #f2d98c 55%, #c9a24a 100%);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;
+      }
+      body[data-theme="silver"] .colon { color: rgba(200, 215, 240, 0.5); font-family: "Marcellus", serif; }
+      body[data-theme="silver"] .lbl { color: rgba(216, 226, 240, 0.52); }
+      body[data-theme="silver"] .big-count {
+        font-family: "Marcellus", serif; color: #f4f7fc;
+        text-shadow: 0 0 80px rgba(190, 205, 230, 0.65);
+      }
+      body[data-theme="silver"] .celebrate .happy { font-family: "Marcellus", serif; }
+      body[data-theme="silver"] .celebrate .year {
+        background: linear-gradient(180deg, #ffffff, #c3cedd 62%, #7e8ea6);
+        -webkit-background-clip: text; background-clip: text;
+      }
+      body[data-theme="silver"] header .place svg path { stroke: #c3cedd; }
+      body[data-theme="silver"] header .place svg circle { fill: #c3cedd; }
+      body[data-theme="silver"] button,
+      body[data-theme="silver"] .theme-switch { border-color: rgba(200, 212, 230, 0.38); background: rgba(14, 19, 30, 0.62); }
+      body[data-theme="silver"] .theme-switch button { border: none; background: transparent; }
+      body[data-theme="silver"] .theme-switch button[aria-pressed="true"] { background: rgba(200, 212, 230, 0.26); color: #ffffff; }
+      body[data-theme="silver"] button:hover { border-color: rgba(200, 212, 230, 0.75); }
+      body[data-theme="silver"] button:focus-visible { outline-color: #e6edf7; background: rgba(34, 45, 66, 0.85); }
+      body[data-theme="silver"] .hint { color: rgba(216, 226, 240, 0.6); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rays, .mirrorball { animation: none; }
       }
     </style>
   </head>
-  <body>
+  <body data-theme="aurora">
     <div class="aurora-wrap" aria-hidden="true">
       <div class="aurora a1"></div>
       <div class="aurora a2"></div>
@@ -354,6 +532,9 @@
     <div class="moon" aria-hidden="true"></div>
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="year-bg" id="yearBg" aria-hidden="true">2027</div>
+    <div class="deco-clip" aria-hidden="true"><div class="rays"></div></div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="mirrorball" aria-hidden="true"><div class="ball"></div></div>
 
     <div class="skyline" aria-hidden="true">
       <svg viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice" role="presentation">
@@ -487,6 +668,7 @@
       <main>
         <div class="countdown-ui">
           <h1 id="heading">New Year in Dublin</h1>
+          <div class="ornament" aria-hidden="true"><i></i></div>
           <p class="sub" id="sub">until <b id="targetYear">2027</b> begins</p>
 
           <div class="units" id="units" role="timer" aria-label="Countdown to the New Year, Irish time">
@@ -511,7 +693,6 @@
             </div>
           </div>
 
-          <div class="minute-track" aria-hidden="true"><div class="minute-fill" id="minuteFill"></div></div>
         </div>
 
         <div class="celebrate" aria-live="polite">
@@ -532,7 +713,12 @@
         </svg>
         <span id="fireworksLabel">Preview fireworks</span>
       </button>
-      <div class="hint" id="hint">Tap the sky — or press Enter — for fireworks</div>
+      <div class="hint" id="hint">Tap the sky for fireworks · keys 1–3 switch theme</div>
+      <div class="theme-switch" role="group" aria-label="Countdown theme">
+        <button type="button" class="theme-btn" data-theme-choice="aurora" aria-pressed="true" aria-label="Aurora Skyline theme">Aurora</button>
+        <button type="button" class="theme-btn" data-theme-choice="gold" aria-pressed="false" aria-label="Gold theme">Gold</button>
+        <button type="button" class="theme-btn" data-theme-choice="silver" aria-pressed="false" aria-label="Silver Ballroom theme">Silver</button>
+      </div>
       <button type="button" id="fullscreenBtn">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -563,7 +749,6 @@
           numHours: document.getElementById("numHours"),
           numMins: document.getElementById("numMins"),
           numSecs: document.getElementById("numSecs"),
-          minuteFill: document.getElementById("minuteFill"),
           bigCount: document.getElementById("bigCount"),
           celebrateYear: document.getElementById("celebrateYear"),
           fireworksBtn: document.getElementById("fireworksBtn"),
@@ -638,7 +823,28 @@
         var canvas = document.getElementById("sky");
         var ctx = canvas.getContext("2d");
         var W = 0, H = 0, stars = [], rockets = [], sparks = [], shooting = null;
-        var PALETTE = ["#ffd98a", "#7bf0a8", "#3fe0c5", "#8fd0ff", "#ffb3d9", "#fff3d6", "#c3a6ff"];
+        var PALETTES = {
+          aurora: ["#ffd98a", "#7bf0a8", "#3fe0c5", "#8fd0ff", "#ffb3d9", "#fff3d6", "#c3a6ff"],
+          gold: ["#e8dcc0", "#c9a961", "#f2efe9", "#d8d2c4"],
+          silver: ["#f4f7fc", "#c3cedd", "#ffffff", "#f2d98c", "#dbe4f2", "#aebdd2"]
+        };
+        var themeName = "aurora";
+        var PALETTE = PALETTES[themeName];
+        var ambient = [];
+        function initAmbient() {
+          ambient = [];
+          for (var i = 0; i < 85; i++) {
+            ambient.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              s: 2 + Math.random() * 4.5,
+              vy: 0.35 + Math.random() * 0.85,
+              sway: Math.random() * Math.PI * 2,
+              rot: Math.random() * Math.PI * 2,
+              vr: (Math.random() - 0.5) * 0.09
+            });
+          }
+        }
 
         function resize() {
           var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
@@ -657,6 +863,7 @@
               speed: 0.4 + Math.random() * 1.1
             });
           }
+          initAmbient();
         }
         window.addEventListener("resize", resize);
         resize();
@@ -699,13 +906,40 @@
           for (var i = 0; i < stars.length; i++) {
             var s = stars[i];
             var tw = reducedMotion ? 0.75 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase + now * 0.001 * s.speed));
-            ctx.globalAlpha = tw * (1 - s.y / (H * 0.95));
-            ctx.fillStyle = "#e8f6ff";
+            ctx.globalAlpha = tw * (1 - s.y / (H * 0.95)) * (themeName === "gold" ? 0.45 : 1);
+            ctx.fillStyle = themeName === "gold" ? "#e8e2d4" : (themeName === "silver" ? "#eef3ff" : "#e8f6ff");
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.globalAlpha = 1;
+
+          /* silver ambience: rising champagne bubbles (gold and aurora stay bare) */
+          if (themeName === "silver") {
+            for (var a = 0; a < 42; a++) {
+              var f = ambient[a];
+              if (!reducedMotion) {
+                f.sway += 0.012;
+                f.rot += f.vr;
+                f.y -= f.vy * 0.8;
+                f.x += Math.sin(f.sway) * 0.35;
+                if (f.y < -14) { f.y = H + 14; f.x = Math.random() * W; }
+              }
+              var br = f.s * 1.15;
+              ctx.globalAlpha = 0.5;
+              ctx.strokeStyle = "#dbe4f2";
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, br, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.globalAlpha = 0.85;
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath();
+              ctx.arc(f.x - br * 0.35, f.y - br * 0.35, Math.max(br * 0.18, 0.7), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
 
           /* occasional shooting star */
           if (!reducedMotion && !shooting && now - lastShooting > 9000 && Math.random() < 0.0022) {
@@ -856,7 +1090,6 @@
           els.numHours.textContent = pad(hours);
           els.numMins.textContent = pad(mins);
           els.numSecs.textContent = pad(secs);
-          els.minuteFill.style.width = ((1 - ((diff / 1000) % 60) / 60) * 100).toFixed(2) + "%";
 
           document.body.classList.toggle("final-minute", diff <= 60000);
 
@@ -918,8 +1151,57 @@
           resize();
         });
 
+        /* aurora colours drift to a new palette every few minutes:
+           emerald -> azure/violet -> indigo/magenta -> violet/rose,
+           back through emerald to lime/gold-green, then round again.
+           The 45s filter transition melts one palette into the next. */
+        var AURORA_HUES = [0, 42, 84, 128, 84, 42, 0, -38, -72, -38];
+        var auroraStep = 0;
+        if (!reducedMotion) {
+          window.setInterval(function () {
+            auroraStep = (auroraStep + 1) % AURORA_HUES.length;
+            document.documentElement.style.setProperty(
+              "--aurora-hue", AURORA_HUES[auroraStep] + "deg");
+          }, 3 * 60 * 1000);
+        }
+
+        /* ambient fireworks: one at a random spot every few seconds,
+           now and then a second close behind it. The celebration hour
+           already launches its own, so this stands down then. */
+        function scheduleAmbientFirework(delay) {
+          window.setTimeout(function () {
+            if (mode !== "celebrate" && !document.hidden) {
+              launch();
+              if (Math.random() < 0.22) {
+                window.setTimeout(launch, 350 + Math.random() * 500);
+              }
+            }
+            scheduleAmbientFirework(2800 + Math.random() * 3700);
+          }, delay);
+        }
+        if (!reducedMotion) scheduleAmbientFirework(1200);
+
+        /* theme switcher */
+        var themeBtns = Array.prototype.slice.call(document.querySelectorAll(".theme-btn"));
+        function setTheme(name, celebrate) {
+          if (!PALETTES[name]) return;
+          themeName = name;
+          PALETTE = PALETTES[name];
+          document.body.setAttribute("data-theme", name);
+          themeBtns.forEach(function (btn) {
+            btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-choice") === name ? "true" : "false");
+          });
+          if (celebrate && !reducedMotion) barrage(3, 260);
+        }
+        themeBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setTheme(btn.getAttribute("data-theme-choice"), true);
+            requestWakeLock();
+          });
+        });
+
         /* remote / keyboard */
-        var buttons = [els.fireworksBtn, els.fullscreenBtn];
+        var buttons = [els.fireworksBtn].concat(themeBtns, [els.fullscreenBtn]);
         document.addEventListener("keydown", function (e) {
           var idx = buttons.indexOf(document.activeElement);
           if (e.key === "ArrowRight" || e.key === "ArrowDown") {
@@ -928,6 +1210,12 @@
           } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
             e.preventDefault();
             buttons[(idx - 1 + buttons.length) % buttons.length].focus();
+          } else if (e.key === "1") {
+            setTheme("aurora", true);
+          } else if (e.key === "2") {
+            setTheme("gold", true);
+          } else if (e.key === "3") {
+            setTheme("silver", true);
           } else if (e.key === "f" || e.key === "F") {
             toggleFullscreen();
           } else if (e.key === "Enter" && idx === -1) {
